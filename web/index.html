@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UK5DSCPHY301 Module IV — Quantum Mechanics I Interactive Lab</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">QM-I</div>
+        <div>
+          <h1>Module IV: 1D Energy Eigenvalue Problems &amp; Tunnelling</h1>
+          <p class="subtitle">
+            University of Kerala FYUGP &bull; UK5DSCPHY301 Quantum Mechanics I (Natural Units &hbar; = 1, m = 1)
+          </p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="regimeBadge" class="pill pill-tunnel">Unit 19 &bull; Tunneling Mode</span>
+        <button id="verifyPythonBtn" class="btn btn-outline" type="button">
+          Verify with Python SciPy
+        </button>
+      </div>
+    </header>
+
+    <nav class="syllabus-nav" aria-label="Module IV Syllabus Units">
+      <button class="unit-tab" data-unit="unit16" type="button">
+        <span class="unit-code">Unit 16</span>
+        <span class="unit-name">Free Particle</span>
+      </button>
+      <button class="unit-tab" data-unit="unit17" type="button">
+        <span class="unit-code">Unit 17</span>
+        <span class="unit-name">Infinite Square Well</span>
+      </button>
+      <button class="unit-tab" data-unit="unit18" type="button">
+        <span class="unit-code">Unit 18</span>
+        <span class="unit-name">Finite Square Well</span>
+      </button>
+      <button class="unit-tab active" data-unit="unit19" type="button">
+        <span class="unit-code">Unit 19</span>
+        <span class="unit-name">Finite Barrier &amp; Tunnelling</span>
+      </button>
+      <button class="unit-tab" data-unit="unit20" type="button">
+        <span class="unit-code">Unit 20</span>
+        <span class="unit-name">Harmonic Oscillator</span>
+      </button>
+    </nav>
+
+    <main class="layout">
+      <section class="stage">
+        <!-- Main Interactive Plot -->
+        <div class="card canvas-card">
+          <div class="card-header">
+            <div>
+              <h2 id="mainCanvasTitle">Wavefunction &amp; Finite Barrier Potential</h2>
+              <span id="mainCanvasHint" class="hint">
+                Drag the barrier handle (top/left edge) to change V&#8320; &amp; x<sub>start</sub>, or drag packet at t = 0
+              </span>
+            </div>
+            <div id="hoverReadout" class="mono-readout">x: — | V(x): — | |&psi;|&sup2;: —</div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="mainCanvas"></canvas>
+          </div>
+
+          <div class="transport" id="transportBar">
+            <div class="transport-buttons">
+              <button id="playPauseBtn" class="btn btn-primary" type="button">Play</button>
+              <button id="stepBtn" class="btn btn-secondary" type="button">Step +1</button>
+              <button id="resetBtn" class="btn btn-secondary" type="button">Reset (t = 0)</button>
+            </div>
+            <div class="transport-sliders">
+              <label class="inline-control" id="speedWrap">
+                <span>Speed</span>
+                <input id="speedSlider" type="range" min="1" max="16" step="1" value="5" />
+                <span id="speedVal" class="mono-val">5x</span>
+              </label>
+              <label class="inline-control" id="zoomWrap">
+                <span>View Window</span>
+                <select id="zoomSelect">
+                  <option value="100">Full [-100, 100]</option>
+                  <option value="75" selected>Focused [-75, 75]</option>
+                  <option value="45">Barrier Zoom [-45, 45]</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Dynamic KPI Cards -->
+        <div class="kpi-grid" id="kpiGrid">
+          <div class="kpi-card"><span class="kpi-label" id="kpiL0">Time t</span><strong id="kpiV0" class="kpi-val">0.00</strong></div>
+          <div class="kpi-card kpi-r"><span class="kpi-label" id="kpiL1">Reflection R(t)</span><strong id="kpiV1" class="kpi-val">1.0000</strong></div>
+          <div class="kpi-card kpi-b"><span class="kpi-label" id="kpiL2">Barrier Dwell B(t)</span><strong id="kpiV2" class="kpi-val">0.0000</strong></div>
+          <div class="kpi-card kpi-t"><span class="kpi-label" id="kpiL3">Transmission T(t)</span><strong id="kpiV3" class="kpi-val">0.0000</strong></div>
+          <div class="kpi-card"><span class="kpi-label" id="kpiL4">Total Norm</span><strong id="kpiV4" class="kpi-val">1.00000000</strong></div>
+          <div class="kpi-card"><span class="kpi-label" id="kpiL5">Mean Energy &langle;E&rangle;</span><strong id="kpiV5" class="kpi-val">2.0278</strong></div>
+        </div>
+
+        <div id="verifyBanner" class="verify-banner hidden"></div>
+
+        <!-- Contextual Dual Secondary Plots -->
+        <div class="charts-row">
+          <div class="card chart-card">
+            <div class="card-header">
+              <h3 id="leftChartTitle">Time-Resolved R(t), B(t), T(t)</h3>
+              <span id="leftChartHint" class="hint">Probability conservation across regions</span>
+            </div>
+            <div class="mini-canvas-wrap">
+              <canvas id="leftChartCanvas"></canvas>
+            </div>
+          </div>
+          <div class="card chart-card">
+            <div class="card-header">
+              <h3 id="rightChartTitle">Analytical Transmission T(E)</h3>
+              <span id="rightChartHint" class="hint">Plane-wave spectrum vs. packet &langle;E&rangle;</span>
+            </div>
+            <div class="mini-canvas-wrap">
+              <canvas id="rightChartCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Syllabus Study Companion Card -->
+        <section class="card study-card">
+          <div class="card-header">
+            <div>
+              <h2 id="studyTitle">Unit 19: Finite Square Barrier &amp; Quantum Tunnelling</h2>
+              <span id="studyMeta" class="hint">Syllabus: Module IV &bull; 2 Hrs &bull; Griffiths Ch. 2.5 | Aruldhas Ch. 4</span>
+            </div>
+            <span class="pill pill-ref">Exam &amp; Concept Companion</span>
+          </div>
+          <p id="studySummary" class="study-summary"></p>
+          <div class="study-cols">
+            <div class="study-box">
+              <h4>Key Syllabus Equations</h4>
+              <ul id="studyFormulas" class="formula-list"></ul>
+            </div>
+            <div class="study-box try-box">
+              <h4>Try This Experiment</h4>
+              <p id="studyTryPrompt"></p>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- Context-Aware Right Controls Sidebar -->
+      <aside class="sidebar">
+        <!-- Unit 16 Controls -->
+        <div id="controls-unit16" class="control-group hidden">
+          <div class="card control-card">
+            <h3>Unit 16: Free Particle Controls</h3>
+            <div class="field">
+              <label for="u16ModeSelect">Wave Representation</label>
+              <select id="u16ModeSelect">
+                <option value="packet" selected>Gaussian Wave Packet (Normalizable)</option>
+                <option value="plane_wave">Monochromatic Plane Wave (Unbounded)</option>
+              </select>
+            </div>
+            <div class="slider-field">
+              <div class="slider-head"><label for="u16K0Slider">Central Wavevector k&#8320;</label><span id="u16K0Val" class="mono-val">2.00</span></div>
+              <input id="u16K0Slider" type="range" min="0.5" max="4.0" step="0.05" value="2.0" />
+            </div>
+            <div class="slider-field">
+              <div class="slider-head"><label for="u16SigmaSlider">Initial Width &sigma;&#8320;</label><span id="u16SigmaVal" class="mono-val">3.00</span></div>
+              <input id="u16SigmaSlider" type="range" min="1.0" max="8.0" step="0.1" value="3.0" />
+            </div>
+            <div class="slider-field">
+              <div class="slider-head"><label for="u16X0Slider">Initial Center x&#8320;</label><span id="u16X0Val" class="mono-val">-25.0</span></div>
+              <input id="u16X0Slider" type="range" min="-50" max="0" step="1" value="-25" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Unit 17 Controls -->
+        <div id="controls-unit17" class="control-group hidden">
+          <div class="card control-card">
+            <h3>Unit 17: Infinite Square Well</h3>
+            <div class="slider-field">
+              <div class="slider-head"><label for="u17WidthSlider">Box Width a</label><span id="u17WidthVal" class="mono-val">4.00</span></div>
+              <input id="u17WidthSlider" type="range" min="1.5" max="8.0" step="0.1" value="4.0" />
+            </div>
+            <div class="slider-field">
+              <div class="slider-head"><label for="u17N1Slider">Primary State n&#8321;</label><span id="u17N1Val" class="mono-val">1</span></div>
+              <input id="u17N1Slider" type="range" min="1" max="6" step="1" value="1" />
+            </div>
+            <div class="slider-field">
+              <div class="slider-head"><label for="u17N2Slider">Second State n&#8322; (Superposition)</label><span id="u17N2Val" class="mono-val">2</span></div>
+              <input id="u17N2Slider" type="range" min="1" max="6" step="1" value="2" />
+            </div>
+            <div class="slider-field">
+              <div class="slider-head"><label for="u17MixSlider">Superposition Mix &theta; (&deg;)</label><span id="u17MixVal" class="mono-val">0&deg; (Pure)</span></div>
+              <input id="u17MixSlider" type="range" min="0" max="45" step="1" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Unit 18 Controls -->
+        <div id="controls-unit18" class="control-group hidden">
+          <div class="card control-card">
+            <h3>Unit 18: Finite Square Well [-a, a]</h3>
+            <div class="slider-field">
+              <div class="slider-head"><label for="u18V0Slider">Well Depth V&#8320;</label><span id="u18V0Val" class="mono-val">4.00</span></div>
+              <input id="u18V0Slider" type="range" min="0.2" max="12.0" step="0.1" value="4.0" />
+            </div>
+            <div class="slider-field">
+              <div class="slider-head"><label for="u18ASlider">Half-Width a</label><span id="u18AVal" class="mono-val">2.00</span></div>
+              <input id="u18ASlider" type="range" min="0.5" max="5.0" step="0.1" value="2.0" />
+            </div>
+            <div class="field">
+              <label>Bound State Selector (E<sub>n</sub> &lt; V&#8320;)</label>
+              <div id="u18StateButtons" class="state-pill-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unit 19 Controls (Dynamic Tunneling Lab) -->
+        <div id="controls-unit19" class="control-group">
+          <div class="card control-card">
+            <h3>Presets &amp; Solver</h3>
+            <div class="preset-grid" id="presetButtons"></div>
+            <p id="presetDesc" class="preset-desc"></p>
+
+            <div class="field">
+              <label for="solverSelect">Time-Evolution Solver</label>
+              <select id="solverSelect">
+                <option value="split-operator" selected>Split-Operator FFT (Spectral)</option>
+                <option value="crank-nicolson">Crank-Nicolson (Implicit Tridiagonal)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="potentialSelect">Potential Geometry V(x)</label>
+              <select id="potentialSelect">
+                <option value="finite_barrier" selected>Finite Rectangular Barrier</option>
+                <option value="double_barrier">Double Barrier (Resonant Well)</option>
+                <option value="gaussian">Smooth Gaussian Barrier</option>
+                <option value="step">Potential Step</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card control-card">
+            <h3>Barrier Geometry</h3>
+            <div class="slider-field">
+              <div class="slider-head"><label for="v0Slider">Barrier Height V&#8320;</label><span id="v0Val" class="mono-val">2.50</span></div>
+              <input id="v0Slider" type="range" min="0.0" max="6.0" step="0.05" value="2.5" />
+            </div>
+            <div class="slider-field" id="widthField">
+              <div class="slider-head"><label for="widthSlider">Barrier Width L</label><span id="widthVal" class="mono-val">2.00</span></div>
+              <input id="widthSlider" type="range" min="0.4" max="10.0" step="0.1" value="2.0" />
+            </div>
+            <div class="slider-field">
+              <div class="slider-head"><label for="xStartSlider">Barrier Start x<sub>start</sub></label><span id="xStartVal" class="mono-val">0.0</span></div>
+              <input id="xStartSlider" type="range" min="-15" max="35" step="0.5" value="0.0" />
+            </div>
+            <div class="slider-field hidden" id="wellField">
+              <div class="slider-head"><label for="wellSlider">Well Separation w<sub>well</sub></label><span id="wellVal" class="mono-val">4.00</span></div>
+              <input id="wellSlider" type="range" min="1.0" max="10.0" step="0.1" value="4.0" />
+            </div>
+          </div>
+
+          <div class="card control-card">
+            <h3>Initial Wave Packet</h3>
+            <div class="slider-field">
+              <div class="slider-head"><label for="k0Slider">Wavevector k&#8320; (Momentum)</label><span id="k0Val" class="mono-val">2.00</span></div>
+              <input id="k0Slider" type="range" min="0.5" max="4.0" step="0.02" value="2.0" />
+            </div>
+            <div class="slider-field">
+              <div class="slider-head"><label for="sigma0Slider">Packet Width &sigma;&#8320;</label><span id="sigma0Val" class="mono-val">3.00</span></div>
+              <input id="sigma0Slider" type="range" min="1.0" max="8.0" step="0.1" value="3.0" />
+            </div>
+            <div class="slider-field">
+              <div class="slider-head"><label for="x0Slider">Initial Center x&#8320;</label><span id="x0Val" class="mono-val">-30.0</span></div>
+              <input id="x0Slider" type="range" min="-70" max="-10" step="1.0" value="-30" />
+            </div>
+          </div>
+
+          <div class="card control-card">
+            <h3>Discretization</h3>
+            <div class="two-col">
+              <div class="field">
+                <label for="gridSelect">Grid N</label>
+                <select id="gridSelect">
+                  <option value="512">512</option>
+                  <option value="1024">1024</option>
+                  <option value="2048" selected>2048</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="dtSelect">Step &Delta;t</label>
+                <select id="dtSelect">
+                  <option value="0.02">0.02</option>
+                  <option value="0.05" selected>0.05</option>
+                  <option value="0.08">0.08</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unit 20 Controls -->
+        <div id="controls-unit20" class="control-group hidden">
+          <div class="card control-card">
+            <h3>Unit 20: Harmonic Oscillator</h3>
+            <div class="slider-field">
+              <div class="slider-head"><label for="u20OmegaSlider">Frequency &omega;</label><span id="u20OmegaVal" class="mono-val">1.00</span></div>
+              <input id="u20OmegaSlider" type="range" min="0.3" max="2.5" step="0.05" value="1.0" />
+            </div>
+            <div class="slider-field">
+              <div class="slider-head"><label for="u20NSlider">Quantum Number n</label><span id="u20NVal" class="mono-val">0</span></div>
+              <input id="u20NSlider" type="range" min="0" max="14" step="1" value="0" />
+            </div>
+            <div class="toggles">
+              <label class="checkbox-row">
+                <input id="u20SuperCheck" type="checkbox" />
+                <span>Oscillating Superposition (&psi;&#8320; + &psi;&#8321;)</span>
+              </label>
+              <label class="checkbox-row">
+                <input id="u20ClassicCheck" type="checkbox" checked />
+                <span>Show Classical Probability Envelope</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shared Visual Layer Toggles -->
+        <div class="card control-card">
+          <h3>Visual Layers</h3>
+          <div class="toggles">
+            <label class="checkbox-row">
+              <input id="toggleReal" type="checkbox" checked />
+              <span>Show Re[&psi;(x, t)]</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="toggleImag" type="checkbox" />
+              <span>Show Im[&psi;(x, t)]</span>
+            </label>
+            <label class="checkbox-row" id="phaseToggleRow">
+              <input id="togglePhase" type="checkbox" />
+              <span>Phase-Colored |&psi;|&sup2; Fill</span>
+            </label>
+            <label class="checkbox-row" id="energyToggleRow">
+              <input id="toggleEnergy" type="checkbox" checked />
+              <span>Show Energy Level &langle;E&rangle;</span>
+            </label>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

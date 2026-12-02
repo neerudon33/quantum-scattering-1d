@@ -1,0 +1,86 @@
+[
+  {
+    "N": 512,
+    "dx": 0.390625,
+    "n_steps": 800,
+    "fft_result": {
+      "N": 512,
+      "solver_name": "Split-Operator FFT",
+      "setup_time_s": 4.540011286735535e-05,
+      "evolve_time_s": 0.016747599933296442,
+      "total_time_s": 0.016793000046163797,
+      "max_norm_drift": 1.9806378759312793e-13,
+      "reflection": 0.9219151261461307,
+      "barrier_dwell": 1.0068955526736529e-08,
+      "transmission": 0.07808486378511166
+    },
+    "cn_result": {
+      "N": 512,
+      "solver_name": "Crank-Nicolson",
+      "setup_time_s": 0.007643899880349636,
+      "evolve_time_s": 0.021753499982878566,
+      "total_time_s": 0.029397399863228202,
+      "max_norm_drift": 3.439470930288735e-13,
+      "reflection": 0.9545147690394772,
+      "barrier_dwell": 1.3545685025498651e-08,
+      "transmission": 0.04548521741518177
+    },
+    "l2_diff": 1.5728571445362243
+  },
+  {
+    "N": 1024,
+    "dx": 0.1953125,
+    "n_steps": 800,
+    "fft_result": {
+      "N": 1024,
+      "solver_name": "Split-Operator FFT",
+      "setup_time_s": 0.00010529998689889908,
+      "evolve_time_s": 0.027788399951532483,
+      "total_time_s": 0.027893699938431382,
+      "max_norm_drift": 1.8607337892717624e-13,
+      "reflection": 0.9033966094832906,
+      "barrier_dwell": 0.0014427482201967259,
+      "transmission": 0.09516064229669874
+    },
+    "cn_result": {
+      "N": 1024,
+      "solver_name": "Crank-Nicolson",
+      "setup_time_s": 0.0010009000543504953,
+      "evolve_time_s": 0.03292150003835559,
+      "total_time_s": 0.033922400092706084,
+      "max_norm_drift": 1.4566126083082054e-13,
+      "reflection": 0.9199783831038635,
+      "barrier_dwell": 1.1822006167902519e-08,
+      "transmission": 0.08002160507427616
+    },
+    "l2_diff": 1.1254773993710232
+  },
+  {
+    "N": 2048,
+    "dx": 0.09765625,
+    "n_steps": 800,
+    "fft_result": {
+      "N": 2048,
+      "solver_name": "Split-Operator FFT",
+      "setup_time_s": 9.680003859102726e-05,
+      "evolve_time_s": 0.04799439990893006,
+      "total_time_s": 0.04809119994752109,
+      "max_norm_drift": 1.6053824936079764e-13,
+      "reflection": 0.8978850502323228,
+      "barrier_dwell": 0.0002161028176470813,
+      "transmission": 0.1018988469501905
+    },
+    "cn_result": {
+      "N": 2048,
+      "solver_name": "Crank-Nicolson",
+      "setup_time_s": 0.0021504999604076147,
+      "evolve_time_s": 0.05773430014960468,
+      "total_time_s": 0.05988480011001229,
+      "max_norm_drift": 6.195044477408373e-14,
+      "reflection": 0.9067074312255273,
+      "barrier_dwell": 1.1599321582067801e-08,
+      "transmission": 0.09329255717508896
+    },
+    "l2_diff": 0.4050978648899784
+  }
+]

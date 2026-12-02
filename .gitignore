@@ -1,0 +1,17 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Generated large media (keep benchmark JSON/PNG or regenerate via main.py)
+outputs/*.gif
+outputs/*.mp4
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
